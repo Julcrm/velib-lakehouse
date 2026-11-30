@@ -15,6 +15,8 @@ services:
       context: .
       dockerfile: docker/dagster/Dockerfile
     container_name: velib-lakehouse
+    # Reaps zombies: uv as PID 1 doesn't, and finished run subprocesses filled the pids limit (2026-11-30)
+    init: true
     expose:
       - "4000"
     environment:
@@ -52,6 +54,8 @@ services:
       context: .
       dockerfile: docker/api/Dockerfile
     container_name: velib-api
+    # Reaps zombies: uv as PID 1 doesn't, and finished run subprocesses filled the pids limit (2026-11-30)
+    init: true
     expose:
       - "8000"
     environment:
