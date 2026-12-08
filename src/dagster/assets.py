@@ -34,6 +34,8 @@ def velib_bronze(context: dg.AssetExecutionContext, minio: MinioResource) -> dg.
     key_prefix=[ASSET_PREFIX, "silver"],
     deps=[velib_bronze],
     description="dbt build (run + tests): Bronze → Silver.",
+    # Garage blips and the 02:00 cleanup deleting a Bronze file dbt has just listed (404)
+    retry_policy=dg.RetryPolicy(max_retries=2, delay=60),
 )
 def velib_silver(context: dg.AssetExecutionContext) -> None:
     """Step 2 — Transformation: run dbt Silver models and their data quality tests."""
@@ -62,6 +64,8 @@ def velib_silver(context: dg.AssetExecutionContext) -> None:
     key_prefix=[ASSET_PREFIX, "gold"],
     deps=[velib_silver],
     description="dbt aggregation: Silver → Gold.",
+    # Garage blips and the 02:00 cleanup deleting a Bronze file dbt has just listed (404)
+    retry_policy=dg.RetryPolicy(max_retries=2, delay=60),
 )
 def velib_gold(context: dg.AssetExecutionContext) -> None:
     """Step 3 — Aggregation: run dbt Gold models to produce analytics-ready tables."""
